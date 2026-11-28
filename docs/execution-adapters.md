@@ -5,7 +5,7 @@
 An AGNAP execution adapter turns a concrete tool request into a checked
 operation and preserves that decision through execution. It can expose MCP,
 HTTP, CLI or another interface. The interface and dispatch library are
-deployment choices, not part of AGNAP's authority protocol.
+deployment choices, not part of AGNAP's grant server protocol.
 
 This document describes the shared security contract for adapters. It is a
 design input for implementations and profiles, not a claim that every adapter
@@ -15,18 +15,17 @@ listed here exists today.
 
 | Role               | Responsibility                                                                                  |
 | ------------------ | ----------------------------------------------------------------------------------------------- |
-| Authority provider | Establish and maintain the task permission approved by the owner                                |
+| Grant server       | Establish and maintain the task grant approved by the owner                                     |
 | Caller binding     | Prove which agent instance or protected session made the request                                |
 | Execution adapter  | Resolve the concrete request, obtain an authorization decision and preserve it through dispatch |
-| Evaluator          | Check the resolved operation and inputs against current authority                               |
+| Grant check        | Check the resolved operation and inputs against the current grant                               |
 | Credential binding | Select an approved downstream account and destination on the trusted side                       |
 | Tool or service    | Perform the effect using its existing API and authentication                                    |
 
-GNAP is the first authority protocol implemented by AGNAP. A protected local
-permission store or another authority protocol can fill the authority-provider
-role if it preserves the same caller-binding, lifecycle and narrowing rules.
+GNAP is the first grant server protocol implemented by AGNAP. A protected local
+grant store or another protocol can fill the grant server role if it preserves the same caller-binding, lifecycle and narrowing rules.
 Likewise, MCP, HTTP, CLI and UTCP are possible execution integrations; none of
-them creates task authority by itself.
+them creates a task grant by itself.
 
 ## Required behavior
 
@@ -36,7 +35,7 @@ Every adapter must:
 2. resolve a canonical invocation containing the operation, target, parameters
    and any payload or input digest relevant to the effect;
 3. validate the request against the pinned tool or API schema;
-4. obtain current authority and check the complete canonical invocation;
+4. obtain the current grant and check the complete canonical invocation;
 5. resolve the downstream credential and account only through a trusted binding;
 6. dispatch the same immutable invocation that was checked; and
 7. reject the request without an external effect if any required step fails.
@@ -56,19 +55,19 @@ constrained as part of dispatch.
 ```mermaid
 sequenceDiagram
     participant R as Agent runtime
-    box Protected execution environment
+    box Executor
         participant I as Execution adapter
-        participant E as AGNAP evaluator
-        participant A as Authority provider
+        participant E as Grant check
         participant C as Credential binding
     end
+    participant A as Grant server
     participant T as Tool or downstream service
 
     R->>I: Concrete request + caller context
     I->>I: Validate and resolve canonical invocation
     I->>E: Invocation + verified caller binding
-    E->>A: Retrieve or validate current authority
-    A-->>E: Authority and current status
+    E->>A: Retrieve or validate the current grant
+    A-->>E: Grant and current status
     E->>E: Check operation, target, inputs and limits
 
     alt Allowed
@@ -84,7 +83,7 @@ sequenceDiagram
     end
 ```
 
-The protected environment can be one broker process plus isolated workers or a
+The executor can be one process plus isolated workers or a
 network gateway and authorization service. The topology is less important than
 complete mediation, credential isolation and preventing agent-controlled code
 from changing the checked request.
@@ -107,7 +106,7 @@ closed when AGNAP enforcement is enabled.
 
 An HTTP adapter can run in a reverse proxy or API gateway. The signature or
 protected channel must bind the method, target URI, authorization context and
-body digest as required by the selected authority profile. The gateway must
+body digest as required by the selected grant server profile. The gateway must
 reject the call when its external authorization service is unavailable.
 
 [agentgateway](https://agentgateway.dev/) is one possible enforcement point. It
