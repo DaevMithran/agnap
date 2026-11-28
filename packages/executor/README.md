@@ -126,11 +126,18 @@ connector can be added without touching the request path.
 Requires Node 22.13 or later (`node:sqlite`).
 
 ```sh
+pnpm agnap-owner keygen                            # owner key, kept away from the agent
 pnpm agnapd keygen agnapd-rs.jwk > rs-entry.json   # add the entry to the grant server's rs.json
-pnpm gnap-server serve --rs-registry rs.json --owner-key ~/.agnap/owner.pub.jwk
+pnpm gnap-server serve --rs-registry rs.json --owner-key ~/.config/agnap-owner/owner.pub.jwk
 CANARY_TOKEN=secret pnpm agnapd serve --config packages/executor/examples/agnapd.json
-node packages/executor/examples/canary.mjs        # a stand-in API that logs what it receives
+pnpm demo:canary                                  # a stand-in API that logs what it receives
 ```
+
+`CANARY_TOKEN` is a dummy credential: `agnapd` reads it from its own
+environment and sends it as `Authorization: Bearer <value>` on each call it
+performs. The canary logs every request with its `auth` header, so an allowed
+call shows the credential arriving downstream without the caller ever holding
+it.
 
 `examples/agnapd.json` shows the config. Credentials come from an
 environment variable (`env`) or a file (`file`) and are read at call time;

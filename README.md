@@ -13,7 +13,7 @@ checks every call against that grant.
 GNAP ([RFC 9635](https://www.rfc-editor.org/rfc/rfc9635.html)) is the first
 grant server protocol used by the project. The architecture is pluggable: a
 local grant server, AAuth and OAuth-based grant servers are considered as
-alternatives.
+alternatives. In GNAP terms the grant server is the authorization server (AS).
 
 Talk at Ubucon India 2026: [slides](docs/Agnap%20Ubucon%20India%202026.pdf).
 
@@ -289,17 +289,13 @@ Requires Node 22.13 or later and pnpm.
 ```sh
 pnpm install
 pnpm build
-
-pnpm agnap-owner keygen                             # owner key, kept away from the agent
-pnpm agnapd keygen agnapd-rs.jwk > rs-entry.json    # add the entry to the grant server's rs.json
-pnpm gnap-server serve --rs-registry rs.json --owner-key ~/.config/agnap-owner/owner.pub.jwk
-CANARY_TOKEN=secret pnpm agnapd serve --config packages/executor/examples/agnapd.json
-node packages/executor/examples/canary.mjs          # a stand-in API that logs what it receives
-pnpm agnap-owner watch                              # approve, narrow or deny pending grants
 ```
 
-For an end-to-end run with an agent, follow the
-[DeepSeek Harness walkthrough](packages/deepseek/README.md#run-the-local-poc-with-deepseek-harness).
+To see it work, follow the
+[DeepSeek Harness walkthrough](packages/deepseek/README.md#run-the-local-poc-with-deepseek-harness):
+an agent requests grants, you approve, narrow or deny them from the owner CLI,
+and the agent's tool calls run only within what you approved. To run the
+executor on its own, see [`executor`](packages/executor/README.md#running-it).
 
 | Package                                           | What it is                                    |
 | ------------------------------------------------- | --------------------------------------------- |

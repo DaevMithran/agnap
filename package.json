@@ -21,7 +21,9 @@
     "lint:specs": "pnpm --filter @agnap/specs run lint",
     "gnap-server": "tsx --conditions=development packages/gnap-server/src/cli.ts",
     "agnap-owner": "tsx --conditions=development packages/owner/src/cli.ts",
-    "agnapd": "tsx --conditions=development packages/executor/src/cli.ts"
+    "agnapd": "tsx --conditions=development packages/executor/src/cli.ts",
+    "demo:canary": "node packages/executor/examples/canary.mjs",
+    "demo:deepseek-keys": "node packages/deepseek/examples/create-demo-keys.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
