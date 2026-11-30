@@ -23,6 +23,7 @@
     "agnap-owner": "tsx --conditions=development packages/owner/src/cli.ts",
     "agnapd": "tsx --conditions=development packages/executor/src/cli.ts",
     "demo:canary": "node packages/executor/examples/canary.mjs",
+    "demo:executor": "node packages/deepseek/dist/demo/cli.js",
     "demo:deepseek-keys": "node packages/deepseek/examples/create-demo-keys.mjs"
   },
   "devDependencies": {
